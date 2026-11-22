@@ -82,6 +82,10 @@ def distribuicao(ds, transform):
 def exportar(pasta, chave):
     """Reprojeta as classes para EPSG:3857, salva um PNG RGBA e devolve cantos, área plana e distribuição."""
     ds, transform_src, crs_src = classificar(pasta)
+    with rasterio.open(f"{pasta}/classes_web_{slug}.tif", "w", driver="GTiff", height=ds.shape[0],
+                   width=ds.shape[1], count=1, dtype="uint8", crs=crs_src,
+                   transform=transform_src, nodata=0, compress="deflate") as dst:
+        dst.write(ds, 1)
     altura_src, largura_src = ds.shape
     transform, largura, altura = calculate_default_transform(
         crs_src, "EPSG:3857", largura_src, altura_src, *array_bounds(altura_src, largura_src, transform_src))
