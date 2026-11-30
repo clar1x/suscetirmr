@@ -1,29 +1,22 @@
 # Modelos treinados
 
-Pipelines do scikit-learn (padronização + modelo) para estimar o índice de suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes a partir de fatores de terreno.
+Um arquivo por versão de fatores, cada um com os quatro algoritmos (regressão logística, árvore de decisão, Random Forest e XGBoost) e um baseline:
 
-| Arquivo | Fatores usados |
+| Arquivo | Fatores |
 |---|---|
-| `modelos_com_altitude.joblib` | altitude, declividade, norte, leste, curvatura, twi, acum_log |
-| `modelos_sem_altitude.joblib` | declividade, norte, leste, curvatura, twi, acum_log |
+| `terreno.joblib` | declividade, orientação (norte e leste), curvatura, TWI e fluxo acumulado |
+| `terreno_geo.joblib` | os de terreno + frações de Barreiras, gnaisses e granitoides |
+| `altitude.joblib` | os de terreno + altitude |
+| `altitude_geo.joblib` | os de terreno + altitude + geologia |
 
-Cada arquivo contém um dicionário com os modelos treinados (`Baseline`, `Random Forest`, `XGBoost`) e a lista de fatores, na ordem esperada.
-
-## Exemplo de uso
+Cada arquivo é um dicionário com `modelos` (um `Pipeline` do scikit-learn por algoritmo, com padronização e classificador) e `fatores` (a ordem das colunas). Os modelos guardam apenas coeficientes, regras e árvores, e não contêm os registros de treino nem as suas posições.
 
 ```python
 import joblib
-import pandas as pd
 
-arquivo = joblib.load("modelos/modelos_sem_altitude.joblib")
+arquivo = joblib.load("modelos/terreno_geo.joblib")
 modelo = arquivo["modelos"]["XGBoost"]
-
-fatores = pd.DataFrame([{"declividade": 18.0, "norte": 0.4, "leste": -0.2,
-                         "curvatura": 0.1, "twi": 6.0, "acum_log": 0.9}],
-                       columns=arquivo["fatores"])
-print(modelo.predict_proba(fatores)[:, 1])
+indice = modelo.predict_proba(X[arquivo["fatores"]])[:, 1]
 ```
 
-A saída é um índice relativo (0 a 1), não uma probabilidade de ocorrência. Os fatores devem ser calculados como na documentação (MDT a 5 m, média numa janela de 45 m). Desempenho, hiperparâmetros e limitações estão no README da raiz.
-
-Os arquivos `.joblib` são serializações do Python (pickle): carregue-os apenas de fontes confiáveis.
+Os arquivos `.joblib` são serializações do Python (pickle): carregue-os apenas de fontes confiáveis. Os modelos `modelos_com_altitude.joblib` e `modelos_sem_altitude.joblib` pertencem à versão 1.0 (etiqueta `v1.0-capstone`).
