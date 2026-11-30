@@ -1,6 +1,6 @@
 ---
 title: "SuscetiRMR"
-subtitle: "Suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes com Random Forest, XGBoost e SHAP, apresentada em um WebGIS"
+subtitle: "Suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes: comparação de algoritmos, geologia e SHAP, apresentada em um WebGIS"
 author: "Clara Cavalcante Silva de Oliveira"
 date: today
 lang: pt
@@ -20,17 +20,17 @@ A ocupação de encostas urbanas e a ocorrência de deslizamentos constituem des
 
 **Problema.** Já existem mapas de suscetibilidade a deslizamentos para a RMR, mas faltam modelos abertos, reprodutíveis e interpretáveis, avaliados com validação espacial e capazes de mostrar quais fatores sustentam cada previsão, para Recife e Jaboatão dos Guararapes.
 
-**Tarefa.** Classificação supervisionada binária (presença de deslizamento contra não ocorrência presumida) a partir de fatores derivados de um modelo digital de terreno.
+**Tarefa.** Classificação supervisionada binária (presença de deslizamento contra não ocorrência presumida) a partir de fatores derivados de um modelo digital de terreno e da geologia.
 
-**Objetivo específico.** Desenvolver e comparar modelos de suscetibilidade (Random Forest e XGBoost), interpretar a contribuição dos fatores com SHAP e disponibilizar os mapas em um WebGIS.
+**Objetivo específico.** Desenvolver e comparar modelos de suscetibilidade (regressão logística, árvore de decisão, Random Forest e XGBoost), medir o ganho de incorporar a geologia e a altitude, interpretar a contribuição dos fatores com SHAP e disponibilizar os mapas em um WebGIS em que o visitante escolhe o algoritmo e os fatores.
 
 **Escopo.** O recorte inicial contempla Recife e Jaboatão dos Guararapes, os municípios para os quais havia registros históricos de deslizamentos disponíveis para este trabalho. O nome SuscetiRMR indica o objetivo mais amplo: a lista de municípios é um parâmetro dos scripts e o WebGIS é gerado a partir de um arquivo de configuração, de modo que, havendo registros de outros municípios da Região Metropolitana do Recife, o pipeline pode ser estendido à RMR inteira.
 
-**Relevância para os ODS e para o ecossistema geoespacial.** O projeto se relaciona ao ODS 11 (Cidades e Comunidades Sustentáveis), ao apoiar o planejamento urbano, a identificação de áreas prioritárias para ações preventivas e a atuação da Defesa Civil, e ao ODS 13 (Ação Contra a Mudança Global do Clima), ao oferecer subsídios para a preparação das cidades diante de chuvas intensas. No ecossistema geoespacial, combina dados abertos (MDT PE3D e limites do IBGE), aprendizado de máquina interpretável e um WebGIS estático e de código aberto. Os mapas representam **suscetibilidade**, e não substituem análises de risco, que consideram exposição e vulnerabilidade.
+**Relevância para os ODS e para o ecossistema geoespacial.** O projeto se relaciona ao ODS 11 (Cidades e Comunidades Sustentáveis), ao apoiar o planejamento urbano, a identificação de áreas prioritárias para ações preventivas e a atuação da Defesa Civil, e ao ODS 13 (Ação Contra a Mudança Global do Clima), ao oferecer subsídios para a preparação das cidades diante de chuvas intensas. No ecossistema geoespacial, combina dados abertos (MDT PE3D, limites do IBGE e geologia e setores de risco do Serviço Geológico do Brasil), aprendizado de máquina interpretável e um WebGIS estático e de código aberto. Os mapas representam **suscetibilidade**, e não substituem análises de risco, que consideram exposição e vulnerabilidade.
 
 # Revisão da literatura
 
-Reichenbach et al. (2018) revisam os modelos estatísticos de suscetibilidade a deslizamentos e organizam as decisões que moldam o resultado: o inventário, as unidades de mapeamento, os fatores condicionantes, o método e a validação. Para este projeto, o trabalho serve de roteiro metodológico e reforça que a qualidade do inventário e a forma de avaliar o modelo pesam tanto quanto o algoritmo escolhido.
+Reichenbach et al. (2018) revisam os modelos estatísticos de suscetibilidade a deslizamentos e organizam as decisões que moldam o resultado: o inventário, as unidades de mapeamento, os fatores condicionantes, o método e a validação. Para este projeto, o trabalho serve de roteiro metodológico, reforça que a qualidade do inventário e a forma de avaliar o modelo pesam tanto quanto o algoritmo escolhido, e inclui entre os métodos estatísticos a regressão logística, adotada aqui como linha de base clássica.
 
 Merghadi et al. (2020) comparam algoritmos de aprendizado de máquina para o mesmo problema e discutem seu desempenho, com resultados competitivos para métodos baseados em árvores. Isso fundamenta a escolha do Random Forest e do XGBoost, e a lição de comparar os algoritmos sob um mesmo protocolo de avaliação foi adotada aqui.
 
@@ -38,7 +38,7 @@ Zhang et al. (2023) combinam XGBoost e SHAP para interpretar a suscetibilidade e
 
 Na RMR, o mapa de suscetibilidade a deslizamentos de Pfaltzgraff (2007) é a referência regional, e um trabalho de 2024 propôs um mapa para a região com dados de acesso livre, validado com setores de risco e com o mapa atualizado dos deslizamentos ocorridos. Esses mapas servem de ponto de comparação; este projeto se diferencia por usar aprendizado de máquina com validação espacial, interpretação por SHAP e uma entrega aberta e reprodutível.
 
-Dois trabalhos complementam a base metodológica: Roberts et al. (2017), que mostram por que dados com dependência espacial exigem validação cruzada em blocos, e Lundberg e Lee (2017), que propõem o SHAP. As lacunas que o projeto aborda são a avaliação com validação espacial em registros heterogêneos, a comparação entre municípios vizinhos e a entrega dos resultados em um formato aberto e interativo.
+Dois trabalhos complementam a base metodológica: Roberts et al. (2017), que mostram por que dados com dependência espacial exigem validação cruzada em blocos, e Lundberg e Lee (2017), que propõem o SHAP. As lacunas que o projeto aborda são a avaliação com validação espacial em registros heterogêneos, a comparação entre algoritmos e entre conjuntos de fatores sob o mesmo protocolo e a entrega dos resultados em um formato aberto e interativo.
 
 # Metodologia
 
@@ -49,10 +49,12 @@ Dois trabalhos complementam a base metodológica: Roberts et al. (2017), que mos
 | Registros históricos de deslizamentos | Pontos (shapefile) | Ocorrências de vários períodos | Presenças para o treinamento | **Restrito** |
 | MDT PE3D/APAC (1 m, 2014 a 2016) | Raster GeoTIFF, 98 folhas | Altitude | Fatores de terreno | Público (APAC / Governo de Pernambuco) |
 | Limites municipais, IBGE (malha 2024) | Shapefile | Polígonos municipais | Recorte e ausências | Público |
+| Geodiversidade da RMR, SGB (2020, 1:100.000) | Shapefile (polígonos) | Unidades geológico-ambientais: litologia, relevo e regolito | Fatores geológicos | Público (SGB) |
+| Setorização de risco de Jaboatão, SGB (2019) | Shapefile (polígonos) | 178 setores de deslizamento, de risco alto e muito alto | Validação externa e camada de contexto | Público (SGB) |
 
- Os registros de deslizamentos têm acesso restrito: foram usados apenas para treinar e avaliar os modelos e não são exibidos nem disponibilizados em nenhuma forma. Estão disponíveis publicamente o código, os modelos treinados, os mapas, os gráficos SHAP, as métricas e a distribuição percentual dos registros por classe (sem expor os pontos). O repositório está no GitHub; os modelos estão na pasta `modelos/`. A política completa está em `docs/politica_dados.md`.
+Os registros de deslizamentos têm acesso restrito: foram usados apenas para treinar e avaliar os modelos e não são exibidos nem disponibilizados em nenhuma forma. Estão disponíveis publicamente o código, os modelos treinados, os mapas, os gráficos SHAP, as métricas e a distribuição percentual dos registros por classe (sem expor os pontos). O repositório está no GitHub; os modelos estão na pasta `modelos/`. A política completa está em `docs/politica_dados.md`.
 
-**Onde encontrar os dados públicos.** O PE3D (Pernambuco Tridimensional) é um programa do Governo de Pernambuco que gerou dados espaciais de alta definição de todo o estado por varredura a laser; os produtos são consultados e baixados pelo serviço estadual [Consultar Pernambuco Tridimensional - PE3D](https://pe3d.pe.gov.br/). As malhas municipais do IBGE, agrupadas por estado, estão em [Malhas Territoriais](https://ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15774-malhas.html). Os dados de entrada restritos não são publicados, e o repositório disponibiliza os modelos e os mapas derivados (Hugging Face ou Zenodo não foram usados).
+**Onde encontrar os dados públicos.** O PE3D (Pernambuco Tridimensional) é um programa do Governo de Pernambuco que gerou dados espaciais de alta definição de todo o estado por varredura a laser; os produtos são consultados e baixados pelo serviço estadual [Consultar Pernambuco Tridimensional - PE3D](https://pe3d.pe.gov.br/). As malhas municipais do IBGE, agrupadas por estado, estão em [Malhas Territoriais](https://ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15774-malhas.html). A geologia é o SIG Geodiversidade da Região Metropolitana do Recife (Pfaltzgraff e Torres, 2020) e os setores de risco de Jaboatão vêm da setorização do Serviço Geológico do Brasil (Dias, Elldorf e Santos, 2019); ambos estão no repositório institucional do SGB ([RIGEO](https://rigeo.sgb.gov.br/)), e a geologia também no [GeoSGB](https://geosgb.sgb.gov.br/). Os dados de entrada restritos não são publicados, e o repositório disponibiliza os modelos e os mapas derivados (Hugging Face ou Zenodo não foram usados).
 
 ## Descrição da metodologia
 
@@ -60,7 +62,9 @@ Dois trabalhos complementam a base metodológica: Roberts et al. (2017), que mos
 
 **Amostragem das presenças.** Foram usados registros de 2010 a 2025 em Recife e Jaboatão, com remoção de duplicatas (10 m), no máximo 5 pontos por célula de 250 m e distância mínima de 25 m, o que resultou em 1.500 presenças com boa distribuição espacial.
 
-**Fatores condicionantes.** Declividade e orientação (decompostas em componentes norte e leste) com `xarray-spatial`; fluxo acumulado com `pysheds` (preenchimento de depressões, direção D8 e acumulação), apresentado em escala logarítmica; curvatura e índice topográfico de umidade (TWI, calculado a partir do fluxo acumulado e da declividade); e a altitude. Cada fator foi extraído nos pontos como **média numa janela de 45 m (9 × 9 pixels)**, para atenuar a imprecisão posicional dos registros.
+**Fatores de terreno.** Declividade e orientação (decompostas em componentes norte e leste) com `xarray-spatial`; fluxo acumulado com `pysheds` (preenchimento de depressões, direção D8 e acumulação), apresentado em escala logarítmica; curvatura e índice topográfico de umidade (TWI, calculado a partir do fluxo acumulado e da declividade); e a altitude. Cada fator foi extraído nos pontos como **média numa janela de 45 m (9 × 9 pixels)**, para atenuar a imprecisão posicional dos registros.
+
+**Fatores geológicos e escala.** O mapa Geodiversidade da RMR está na escala 1:100.000, muito mais grosseira do que o MDT, e a posição dos contatos entre unidades tem incerteza de dezenas de metros (0,5 mm no papel equivalem a 50 m no terreno). Para não fingir uma precisão que o dado não tem, as unidades foram usadas na escala em que foram mapeadas e transformadas em frações: cada grupo geológico virou uma camada binária na grade de 5 m, extraída como média na mesma janela de 45 m dos demais fatores, o que dá a fração da janela ocupada pelo grupo e suaviza o efeito dos contatos. Foram usados três grupos: Formação Barreiras (17,7% da área de Recife e Jaboatão), gnaisses e migmatitos (unidades Belém do São Francisco e Salgadinho; 25,1%) e granitoides (Granitoides indiscriminados brasilianos e Itaporanga; 13,1%). Os sedimentos recentes (planícies) e as unidades mesozoicas, que somam 44,2%, formam a categoria de referência. Também foram testados o relevo do SGB (colinas, morros e tabuleiros) e a presença de colúvio no regolito; o relevo repete a informação da geologia (os tabuleiros ocupam 18,2% da área, quase o mesmo que a Formação Barreiras, 17,7%) e o colúvio não acrescentou informação (seção de validação cruzada), e ambos ficaram fora do modelo. A coluna de processos geológico-hidrológicos do SGB não foi usada, porque é uma avaliação de suscetibilidade do próprio SGB e seria circular.
 
 **Ausências.** 1.500 pontos sorteados por município, na mesma quantidade das presenças de cada um, em pixels com MDT válido e a pelo menos 100 m de qualquer presença. A base tem, portanto, classes equilibradas (1:1) por construção.
 
@@ -72,44 +76,48 @@ Dois trabalhos complementam a base metodológica: Roberts et al. (2017), que mos
 | `municipio` | Recife ou Jaboatão dos Guararapes |
 | `ano` | Ano do registro (apenas nas presenças) |
 | `x`, `y` | Coordenadas em UTM 25S (EPSG:31985), restritas |
-| `altitude`, `declividade`, `norte`, `leste`, `curvatura`, `twi`, `acum_log` | Fatores condicionantes (média numa janela de 45 m) |
+| `altitude`, `declividade`, `norte`, `leste`, `curvatura`, `twi`, `acum_log` | Fatores de terreno (média numa janela de 45 m) |
+| `geo_barreiras`, `geo_gnaisses`, `geo_granitoides` | Fração da janela de 45 m ocupada por cada grupo geológico do SGB (0 a 1) |
 
 **Análise exploratória.** A declividade no pixel dos registros é baixa em muitos casos: apenas 57% das presenças ficam com 5° ou mais, e 73% com 3° ou mais. Isso decorre da imprecisão de posição, da suavização do MDT a 5 m e de registros localizados na base ou no topo das encostas, e motivou usar uma janela de contexto (45 m) em vez do pixel exato. Por isso também não se aplicou uma máscara de declividade no treinamento. Na exibição do mapa, o relevo plano (declividade média abaixo de 1,5°, o percentil 5 das presenças) aparece em cinza.
 
 ![Distribuição dos fatores nas ausências e nas presenças (caixas sem valores extremos).](figuras/eda_boxplots.png)
 
-![Correlação entre os fatores condicionantes (presenças e ausências).](figuras/eda_correlacao.png)
+![Correlação entre os fatores de terreno (presenças e ausências).](figuras/eda_correlacao.png)
 
-**Leitura da análise exploratória.** As distribuições de presenças e ausências se sobrepõem bastante em todos os fatores, o que antecipa um problema de dificuldade moderada para os fatores de terreno. As diferenças mais claras são:
+**Leitura da análise exploratória.** As distribuições de presenças e ausências se sobrepõem bastante em todos os fatores de terreno, o que antecipa um problema de dificuldade moderada. As diferenças mais claras são:
 
 - **Altitude.** As presenças se concentram numa faixa intermediária e estreita (mediana de 38,7 m, com a metade central dos pontos entre cerca de 25 e 57 m). As ausências cobrem desde a baixada, com valores próximos de zero ou ligeiramente negativos, até as maiores altitudes (mediana de 41,0 m, com a metade central entre cerca de 5 e 83 m). Isso antecipa o papel dominante da altitude nos modelos: altitudes muito baixas indicam ausência.
 - **Declividade.** A mediana é maior nas presenças (8,8°) do que nas ausências (5,3°), mas as metades centrais das duas distribuições se sobrepõem em grande parte, o que é coerente com o poder discriminatório moderado do fator isolado.
 - **Curvatura.** Mediana próxima de zero nas ausências (terreno mais regular) e dispersão maior nas presenças, em ambos os sinais, indicando relevo mais irregular.
 - **TWI.** Menor nas presenças (mediana de 5,7, contra 6,2 nas ausências), como esperado, porque o TWI diminui com o aumento da declividade.
 - **Fluxo acumulado e orientação.** Praticamente iguais nas duas classes (medianas do fluxo de 0,81 e 0,82), com pouco poder discriminatório isolado.
+- **Geologia.** A fração média da janela ocupada pela Formação Barreiras é de 11,4% nas ausências e 31,6% nas presenças; a dos gnaisses, de 30,1% e 51,6%; e a dos granitoides, de 17,2% e 3,0%, ou seja, os granitoides quase não aparecem junto aos registros. Em cerca de 15% das ausências e 18% das presenças o ponto fica a menos de 50 m de um contato geológico, de modo que a incerteza de posição do mapa afeta uma fração parecida das duas classes.
 
-**Correlação entre os fatores.** A maior correlação é entre declividade e TWI (−0,81), esperada porque o TWI é calculado a partir da declividade. Seguem curvatura e fluxo acumulado (−0,60), altitude e TWI (−0,49) e altitude e declividade (0,46). As componentes da orientação não se correlacionam com os demais fatores (|r| de no máximo 0,07). Os modelos baseados em árvores toleram fatores correlacionados e, como são apenas sete fatores, nenhum foi removido (a aula de Machine Learning I reduz as variáveis quando há dezenas delas, com muita redundância). A consequência está na interpretação: a importância se divide entre fatores correlacionados, então a baixa importância do TWI no SHAP não significa que a informação hidrológica seja irrelevante.
+**Correlação entre os fatores.** A maior correlação entre os fatores de terreno é entre declividade e TWI (−0,81), esperada porque o TWI é calculado a partir da declividade. Seguem curvatura e fluxo acumulado (−0,60), altitude e TWI (−0,49) e altitude e declividade (0,46). As componentes da orientação não se correlacionam com os demais fatores (|r| de no máximo 0,07). Os modelos baseados em árvores toleram fatores correlacionados e, como são poucos fatores, nenhum foi removido (a aula de Machine Learning I reduz as variáveis quando há dezenas delas, com muita redundância). A consequência está na interpretação: a importância se divide entre fatores correlacionados, então a baixa importância do TWI no SHAP não significa que a informação hidrológica seja irrelevante.
 
 **Preparação do modelo.** Os fatores são padronizados (`StandardScaler`) dentro de um `Pipeline`, para evitar vazamento entre treino e validação.
 
 ## Seleção e exploração do modelo
 
-Foram escolhidos o **Random Forest** e o **XGBoost**, ambos baseados em árvores de decisão.
+Foram comparados quatro algoritmos, do mais simples ao mais flexível, sob o mesmo protocolo de validação:
 
-- **Random Forest.** Média de muitas árvores treinadas em amostras diferentes. Vantagens: robusto, pouco sensível a escala e a *outliers*, captura não linearidades e interações. Limitações: menos preciso que o *boosting* em alguns casos e mais difícil de interpretar sozinho.
+- **Regressão logística.** Fronteira linear que dá a probabilidade da classe. Vantagens: simples, rápida, interpretável pelos coeficientes e método estatístico clássico da literatura de suscetibilidade. Limitações: não captura relações não lineares nem interações entre os fatores.
+- **Árvore de decisão.** Sequência de perguntas sim/não sobre os fatores. Vantagens: regras legíveis. Limitações: instável e propensa a sobreajuste; seu índice assume poucos valores distintos.
+- **Random Forest.** Média de muitas árvores treinadas em amostras diferentes. Vantagens: robusto, pouco sensível a escala e a *outliers*, captura não linearidades e interações. Limitações: menos preciso que o *boosting* em alguns casos.
 - **XGBoost.** Árvores construídas em sequência, cada uma corrigindo os erros das anteriores (*gradient boosting*). Vantagens: alto desempenho em dados tabulares e boa regularização. Limitações: mais hiperparâmetros e risco de sobreajuste com poucos dados.
 
-Ambos lidam bem com a relação não linear entre os fatores de terreno e a presença de deslizamentos e com fatores correlacionados, e têm interpretação direta pelo SHAP (`TreeExplainer`). O curso apresentou outros algoritmos (regressão logística, KNN, SVM, árvore de decisão e *gradient boosting* do scikit-learn), que não foram comparados aqui; a escolha seguiu o pré-projeto e a literatura revisada. Um baseline (`DummyClassifier`) fornece a régua mínima de desempenho.
+Os modelos de árvores têm interpretação direta pelo SHAP (`TreeExplainer`), e a regressão logística, pelo `LinearExplainer`. O curso apresentou também KNN, SVM e *gradient boosting* do scikit-learn, que não foram usados: KNN e SVM guardam amostras de treino dentro do próprio modelo, o que conflita com a política de dados (os modelos são publicados), e o *gradient boosting* do scikit-learn seria redundante com o XGBoost. O XGBoost, que não faz parte do curso, foi mantido por ser o algoritmo do pré-projeto e da literatura revisada. Um baseline (`DummyClassifier`) fornece a régua mínima de desempenho.
 
-O desempenho foi avaliado em duas versões: **com altitude** e **somente com fatores de terreno (sem altitude)**. A altitude domina o modelo e funciona em parte como proxy do contexto geomorfológico (baixada contra morros); a versão sem ela é mais direta fisicamente, porém menos acurada.
+O desempenho foi avaliado em **quatro versões** de fatores, combinando a altitude e a geologia: terreno, terreno + geologia, terreno + altitude e terreno + altitude + geologia. A altitude domina os modelos e funciona em parte como proxy do contexto geomorfológico e da ocupação dos morros (baixada contra morros); a geologia compete com ela por parte dessa informação, como mostra a ablação adiante.
 
 ## Treinamento do modelo
 
 Seguindo o fluxo da aula de Machine Learning I, mas com divisão espacial em vez de temporal:
 
-- **Divisão.** Os dados foram agrupados em blocos espaciais de 2 km (142 blocos). Vinte por cento dos blocos foram reservados para o **teste** (725 pontos), reservado para a avaliação final e não usado no ajuste dos hiperparâmetros; os demais (2.275 pontos) formaram o treino e a validação.
-- **Otimização.** `GridSearchCV` com a métrica **AUC-ROC**, nos dois modelos, com sementes fixas (`SEED = 42`).
-- **Função de perda.** Entropia cruzada (*logloss*) no XGBoost e critério de Gini no Random Forest (padrões do scikit-learn). Épocas, tamanho de lote e taxa de aprendizagem de rede neural não se aplicam.
+- **Divisão.** Os dados foram agrupados em blocos espaciais de 2 km (142 blocos). Vinte por cento dos blocos (cerca de 28) foram reservados para o **teste** (725 pontos), usado só na avaliação final e não no ajuste dos hiperparâmetros; os demais (2.275 pontos) formaram o treino e a validação.
+- **Otimização.** `GridSearchCV` com a métrica **AUC-ROC**, nos quatro algoritmos, com sementes fixas (`SEED = 42`). A aula otimiza o F1 macro; aqui o AUC foi preferido porque as classes são equilibradas e o mapa usa a ordenação do índice, e não um limiar de classificação.
+- **Função de perda.** Entropia cruzada (*logloss*) na regressão logística e no XGBoost e critério de Gini nas árvores e no Random Forest (padrões do scikit-learn). Épocas, tamanho de lote e taxa de aprendizagem de rede neural não se aplicam.
 
 ```python
 # Divisão espacial: o teste reúne blocos inteiros, nunca vistos pelo modelo
@@ -121,126 +129,119 @@ busca = GridSearchCV(pipe, grade, cv=GroupKFold(n_splits=4), scoring="roc_auc")
 busca.fit(X_train, y_train, groups=g_train)
 ```
 
-**Grades de busca.** Random Forest: `max_depth` em {3, 5, 10, sem limite}, `min_samples_leaf` em {1, 5, 10}, `max_features` em {raiz quadrada, 0,5}, com 300 árvores. XGBoost: `n_estimators` em {100, 300}, `learning_rate` em {0,03, 0,1}, `max_depth` em {2, 4, 6} e `subsample` em {0,8, 1,0}.
+**Grades de busca.** Regressão logística: `C` em {0,001, 0,01, 0,1, 1, 10}, com regularização L2 (a aula também testa L1, o que não foi feito aqui). Árvore de decisão: `max_depth` em {2, 3, 5, 8, sem limite} e `min_samples_leaf` em {1, 5, 10, 20}. Random Forest: `max_depth` em {3, 5, 10, sem limite}, `min_samples_leaf` em {1, 5, 10}, `max_features` em {raiz quadrada, 0,5}, com 300 árvores. XGBoost: `n_estimators` em {100, 300}, `learning_rate` em {0,03, 0,1}, `max_depth` em {2, 4, 6} e `subsample` em {0,8, 1,0}. O parâmetro `class_weight` não foi usado, porque as classes são equilibradas.
 
-**Hiperparâmetros escolhidos, com altitude.**
+**Hiperparâmetros escolhidos e AUC de validação (validação cruzada espacial, 4 folds), por versão de fatores.**
 
-| Modelo | AUC validação | Hiperparâmetros |
-|:--|--:|:--|
-| Random Forest | 0,798 | max_depth=5, max_features=0,5, min_samples_leaf=5 |
-| XGBoost | 0,800 | learning_rate=0,03, max_depth=2, n_estimators=300, subsample=0,8 |
-
-**Hiperparâmetros escolhidos, sem altitude.**
-
-| Modelo | AUC validação | Hiperparâmetros |
-|:--|--:|:--|
-| Random Forest | 0,663 | max_depth=10, max_features=sqrt, min_samples_leaf=10 |
-| XGBoost | 0,663 | learning_rate=0,03, max_depth=2, n_estimators=300, subsample=0,8 |
+{{< include _tab_hiperparametros.md >}}
 
 ## Validação cruzada
 
-A validação cruzada espacial usa `GroupKFold` com 4 folds, em que cada fold deixa blocos de 2 km inteiros de fora do treino. Ela faz o papel do `TimeSeriesSplit` da aula: evitar que o modelo veja, no treino, vizinhos do que será validado, o que superestimaria o desempenho (Roberts et al., 2017).  O AUC médio de validação é de 0,80 com altitude e 0,66 sem altitude (tabelas acima). Sem altitude, o teste (0,68) coincide com a validação; com altitude, o teste (0,86) ficou acima da validação, o que pode refletir os blocos que caíram no teste.
+A validação cruzada espacial usa `GroupKFold` com 4 folds, em que cada fold deixa blocos de 2 km inteiros de fora do treino. Ela faz o papel do `TimeSeriesSplit` da aula: evitar que o modelo veja, no treino, vizinhos do que será validado, o que superestimaria o desempenho (Roberts et al., 2017). Em 15 das 16 combinações de algoritmo e fatores, o AUC no teste ficou acima do de validação (a exceção é a regressão logística só com terreno), o que pode refletir os blocos que caíram no teste, que são poucos.
+
+**Ablação dos fatores geológicos.** A decisão de quais fatores geológicos incluir foi tomada apenas no treino, sem usar o teste. Cada conjunto de fatores foi avaliado por validação cruzada espacial com 4 folds e 3 repetições (com os blocos sorteados de formas diferentes entre os folds), com hiperparâmetros fixos e iguais em todos os conjuntos, de modo que só os fatores mudam. A tabela traz o AUC médio.
+
+{{< include _tab_ablacao.md >}}
+
+O desvio médio entre as repetições é de cerca de 0,007, e diferenças menores que aproximadamente 0,01 não se distinguem do ruído. A **geologia melhora todos os algoritmos**: sem altitude, em 0,07 a 0,09 de AUC; com altitude, em 0,007 a 0,015 nos três algoritmos de árvores e em 0,069 na regressão logística. O relevo ajuda menos, o colúvio não acrescenta nada, e juntar tudo não supera a geologia sozinha além do ruído. Por isso, o modelo usa apenas os três grupos geológicos. A geologia recupera parte do que a altitude oferece: no Random Forest, sem altitude, o AUC vai de 0,671 para 0,743, o que corresponde a cerca de 63% do ganho que a altitude dá (0,786).
 
 ## Avaliação do modelo
 
-Métricas no teste (blocos espaciais nunca vistos no treino). O baseline (classe constante) tem AUC de 0,500.
+Métricas no teste (blocos espaciais nunca vistos no treino), para as 16 combinações de algoritmo e fatores. O baseline (classe constante) tem AUC de 0,500. As duas últimas colunas trazem o AUC por município.
 
-| Modelo | Versão | AUC-ROC | Precisão (macro) | Recall (macro) | F1 (macro) | Acurácia |
-|:--|:--|--:|--:|--:|--:|--:|
-| Random Forest | Com altitude | 0,863 | 0,838 | 0,818 | 0,823 | 0,830 |
-| XGBoost | Com altitude | 0,867 | 0,820 | 0,808 | 0,812 | 0,818 |
-| Random Forest | Sem altitude | 0,682 | 0,616 | 0,617 | 0,617 | 0,622 |
-| XGBoost | Sem altitude | 0,679 | 0,627 | 0,626 | 0,626 | 0,633 |
-
-![Curvas ROC no conjunto de teste, com e sem altitude.](figuras/curva_roc.png)
-
-AUC no teste por município (XGBoost): com altitude, Jaboatão 0,881 e Recife 0,824; sem altitude, Jaboatão 0,656 e Recife 0,761 (Random Forest: com altitude, 0,875 e 0,831; sem altitude, 0,662 e 0,754).
-
-![Matrizes de confusão no teste, versão com altitude.](figuras/matrizes_com_altitude.png)
-
-![Matrizes de confusão no teste, versão sem altitude.](figuras/matrizes_sem_altitude.png)
+{{< include _tab_desempenho.md >}}
 
 **Leitura dos resultados.**
 
-- Os dois modelos superam o baseline. Random Forest e XGBoost ficam empatados: a diferença de AUC é de até 0,004, dentro do ruído de um teste com 725 pontos, e não é possível afirmar que um seja melhor.
-- A altitude responde pela maior parte do desempenho: sem ela, o AUC cai de cerca de 0,86 para 0,68. Os fatores de terreno sozinhos têm, portanto, poder discriminatório moderado, e o resultado é mais forte em Recife do que em Jaboatão.
-- A janela de extração importa: ao passar de 15 m para 45 m, o AUC sem altitude subiu de 0,656 para cerca de 0,68, e a janela maior foi adotada. A diferença é pequena e consistente em todas as comparações, sem pretensão de significância estatística.
-- A janela de extração e a comparação com e sem altitude foram decididas olhando também o desempenho no teste; a validação cruzada apontou a mesma direção apenas na versão sem altitude (de 0,650 para 0,663).
+- Todos os modelos superam o baseline. A ordem dos conjuntos de fatores é a mesma no Random Forest e no XGBoost: terreno, terreno + geologia, terreno + altitude e terreno + altitude + geologia, com AUC de teste de 0,682, 0,817, 0,863 e 0,890 no Random Forest, e de 0,679, 0,819, 0,867 e 0,889 no XGBoost.
+- **A altitude e a geologia respondem pelo desempenho, e o algoritmo importa menos.** Só com terreno, os quatro algoritmos ficam entre 0,613 e 0,682; com altitude e geologia, entre 0,865 e 0,890. Random Forest e XGBoost ficam empatados em todas as versões (diferença de até 0,004, dentro do ruído de um teste com 725 pontos).
+- **A regressão logística é a que mais depende dos fatores.** Com altitude e sem geologia, fica em 0,752, contra 0,863 a 0,867 dos algoritmos de ensemble, provavelmente porque o efeito da altitude não é monotônico (baixadas e topos se comportam de modos diferentes), algo que um modelo linear não captura; com as frações geológicas, que lhe dão não linearidade, sobe para 0,865.
+- No teste, os ganhos da geologia são maiores do que na validação cruzada (por exemplo, no Random Forest sem altitude, de 0,135 no teste contra cerca de 0,07 na ablação). Como o teste reúne só cerca de 28 blocos espaciais, a validação cruzada é a evidência principal, e o teste confirma a direção, sem servir como medida da magnitude do ganho.
+- A janela de extração dos fatores importa: ao passar de 15 m para 45 m, o AUC sem altitude subiu de 0,656 para cerca de 0,68, e a janela maior foi adotada. A diferença é pequena e consistente em todas as comparações, sem pretensão de significância estatística.
+- A janela de extração e a comparação com e sem altitude foram decididas olhando também o desempenho no teste; a validação cruzada apontou a mesma direção apenas na versão sem altitude (de 0,650 para 0,663). A inclusão da geologia, ao contrário, foi decidida só no treino.
+- A árvore de decisão foi avaliada, mas não foi mapeada: seu índice assume poucos valores distintos, e os quintis não formam classes de áreas equilibradas.
 
-![Importância por permutação (treino), versão com altitude.](figuras/permutacao_com_altitude.png)
+![Matrizes de confusão no teste, versão terreno + geologia.](figuras/matrizes_terreno_geo.png)
 
-![Importância por permutação (treino), versão sem altitude.](figuras/permutacao_sem_altitude.png)
+![Matrizes de confusão no teste, versão terreno + altitude + geologia.](figuras/matrizes_altitude_geo.png)
 
-**Interpretação com SHAP.** Na versão com altitude, ela domina com folga, com efeito não monotônico: altitudes muito baixas (a baixada) puxam fortemente para "ausência" e as faixas intermediárias puxam para "presença". Na versão sem altitude, a **declividade** é o fator mais importante (SHAP médio absoluto de 0,52 em Jaboatão e 0,56 em Recife, no XGBoost), seguida da **curvatura** (0,23 e 0,24); fluxo acumulado, orientação e TWI contribuem menos (entre 0,04 e 0,12). A estrutura de contribuições é quase idêntica nos dois municípios, o que sustenta a comparação entre eles. O SHAP e a importância por permutação descrevem o que o modelo usa, não a causa dos deslizamentos. Como a declividade e o TWI são fortemente correlacionados (−0,81), a contribuição de ambos se divide entre eles; a baixa importância do TWI não deve ser lida como irrelevância do fator hidrológico.
+![Importância por permutação (treino), versão terreno + geologia.](figuras/permutacao_terreno_geo.png)
 
-![SHAP do XGBoost, versão com altitude.](figuras/shap_com_altitude.png)
+![Importância por permutação (treino), versão terreno + altitude + geologia.](figuras/permutacao_altitude_geo.png)
 
-![SHAP do XGBoost, versão sem altitude.](figuras/shap_sem_altitude.png)
+**Interpretação com SHAP.** A tabela traz a média do valor absoluto do SHAP de cada fator no XGBoost, calculada sobre todos os pontos (treino e teste).
 
-**Distribuição dos registros por classe de suscetibilidade.** As tabelas comparam o percentual da área mapeada com o percentual dos registros em cada classe. Os registros de teste não foram usados no treino; a coluna "todos" os inclui e tende a ser mais otimista. As tabelas não expõem contagens nem posições.
+{{< include _tab_shap.md >}}
 
-**Modelo completo (com altitude)**
+Com altitude, ela domina com folga (1,177 sem geologia e 1,080 com geologia), com efeito não monotônico: altitudes muito baixas (a baixada) puxam fortemente para "ausência" e as faixas intermediárias puxam para "presença". Sem altitude, a **declividade** é o fator mais importante (0,530), seguida da curvatura (0,230). Quando a geologia entra, a declividade cai para 0,436 e a **Formação Barreiras (0,355) e os gnaisses (0,344)** passam a pesar quase tanto quanto ela, com os granitoides em 0,166 e a curvatura em 0,206. Isso sugere que parte do que o modelo tirava da declividade era o contraste entre as colinas sedimentares e os morros do embasamento, que a geologia descreve diretamente. Com altitude e geologia, os fatores geológicos ficam entre 0,079 e 0,143, do mesmo porte dos fatores de terreno secundários. As frações médias nos pontos (mais Barreiras e gnaisses nas presenças, e quase nenhum granitoide) indicam o sentido provável desses efeitos. Na versão só de terreno, a declividade tem SHAP médio de 0,52 em Jaboatão e de 0,56 em Recife, e a curvatura de 0,23 e 0,24, ou seja, a estrutura de contribuições é quase idêntica nos dois municípios, o que sustenta a comparação entre eles. O SHAP e a importância por permutação descrevem o que o modelo usa, não a causa dos deslizamentos. Como a declividade e o TWI são fortemente correlacionados (−0,81), a contribuição de ambos se divide entre eles; a baixa importância do TWI não deve ser lida como irrelevância do fator hidrológico.
 
-| Classe | Área (%) | Registros, teste (%) | Registros, todos (%) |
-|:--|--:|--:|--:|
-| Muito baixa | 14,6 | 0,0 | 0,2 |
-| Baixa | 14,6 | 0,7 | 3,8 |
-| Média | 14,6 | 15,0 | 14,4 |
-| Alta | 14,6 | 33,1 | 28,9 |
-| Muito alta | 14,6 | 47,1 | 47,5 |
-| Relevo plano (cinza) | 26,9 | 4,2 | 5,2 |
+![SHAP do XGBoost, versão terreno.](figuras/shap_xgboost_terreno.png)
 
-**Somente fatores de terreno (sem altitude)**
+![SHAP do XGBoost, versão terreno + geologia.](figuras/shap_xgboost_terreno_geo.png)
 
-| Classe | Área (%) | Registros, teste (%) | Registros, todos (%) |
-|:--|--:|--:|--:|
-| Muito baixa | 14,6 | 10,5 | 7,6 |
-| Baixa | 14,6 | 13,5 | 12,2 |
-| Média | 14,6 | 21,6 | 18,9 |
-| Alta | 14,6 | 23,3 | 23,0 |
-| Muito alta | 14,6 | 27,0 | 33,1 |
-| Relevo plano (cinza) | 26,9 | 4,2 | 5,2 |
+![SHAP do XGBoost, versão terreno + altitude.](figuras/shap_xgboost_altitude.png)
 
-Com altitude, as duas classes mais altas (29,2% da área) concentram 80,2% dos registros de teste, e a classe "muito alta" sozinha tem cerca de 3,2 vezes a sua fatia da área; as duas classes mais baixas somam apenas 0,7%. Sem altitude, a ordem das classes se mantém (o percentual de registros cresce de 10,5% a 27,0% da classe muito baixa à muito alta, no teste), mas a separação é mais fraca: as duas classes mais altas concentram 50,3% dos registros de teste, cerca de 1,7 vez a sua fatia da área, e as duas mais baixas ainda retêm 24,0%. Isso é coerente com o AUC (cerca de 0,86 contra 0,68). Os registros no relevo plano (cinza) são 4,2% no teste e 5,2% no total, próximos dos 5% usados para definir o limiar; a pequena diferença vem de a classificação ser feita na grade de 20 m.
+![SHAP do XGBoost, versão terreno + altitude + geologia.](figuras/shap_xgboost_altitude_geo.png)
+
+**Distribuição dos registros por classe de suscetibilidade.** A tabela compara, para o XGBoost, o percentual da área mapeada com o percentual dos registros de teste nas classes extremas. Os registros de teste não foram usados no treino. As tabelas completas por classe vêm a seguir; a coluna "todos" inclui os registros de treino e tende a ser mais otimista. As tabelas não expõem contagens nem posições.
+
+{{< include _tab_resumo_distribuicao.md >}}
+
+{{< include _tab_distribuicao.md >}}
+
+A separação entre as classes acompanha o AUC: ela cresce de terreno para terreno + geologia, terreno + altitude e terreno + altitude + geologia. Os registros no relevo plano (cinza) ficam próximos dos 5% usados para definir o limiar; a pequena diferença vem de a classificação ser feita na grade de 20 m.
+
+**Validação externa com setores de risco (Jaboatão dos Guararapes).** Como verificação independente do treinamento, os mapas foram comparados com os 178 setores de risco alto e muito alto a deslizamentos mapeados pelo Serviço Geológico do Brasil em Jaboatão (Dias, Elldorf e Santos, 2019), que somam 75,4 ha e, segundo o SGB, cerca de 12,5 mil pessoas. Nenhum setor cai no relevo plano (cinza). A medida é a razão de concentração: o percentual da área dos setores nas classes alta e muito alta dividido pelo percentual da área não plana de Jaboatão nessas classes (1,0 significa que o mapa não distingue os setores do restante). A última coluna é a mesma razão para as classes muito baixa e baixa, onde o desejável é um valor baixo.
+
+{{< include _tab_validacao.md >}}
+
+Com Random Forest e XGBoost, a ordem das versões na validação externa é a mesma do AUC no teste (razão de 1,09 a 1,13 só com terreno, de 1,37 a 1,38 com geologia, de 1,98 a 2,04 com altitude e de 2,32 a 2,45 com altitude e geologia), o que mostra que duas medidas independentes concordam. Só com terreno, a regressão logística fica abaixo do acaso (razão de 0,49), coerente com o seu AUC no teste de 0,613. A geologia também reduz a presença dos setores nas classes mais baixas (no XGBoost sem altitude, a razão cai de 0,91 para 0,42). Diferenças de até cerca de 0,1 entre algoritmos não são interpretáveis, porque não há intervalo de confiança. Essa medida tem limites: os setores cobrem áreas habitadas e foram mapeados em campo com a Defesa Civil, em parte a partir de ocorrências passadas, e o inventário de treino também se concentra em áreas ocupadas, de modo que a validação não é totalmente independente, e a altitude e a geologia provavelmente reproduzem parte do padrão de ocupação dos morros. As áreas fora dos setores não são "seguras", já que muita encosta íngreme desocupada não foi mapeada. Por isso a medida é de concentração, e não um AUC. A verificação cobre apenas Jaboatão.
 
 **Mapa.** O índice é a saída do modelo (0 a 1), em cinco classes por quintis calculados na área de relevo não plano, com o relevo plano em cinza. É um índice relativo, não uma probabilidade, e as classes são posições relativas, não níveis absolutos de perigo.
 
 # Deployment e produto final
 
-O produto final é um **WebGIS estático** (MapLibre GL JS), publicado no GitHub Pages ([clar1x.github.io/suscetirmr/mapa](https://clar1x.github.io/suscetirmr/mapa/)), com duas camadas alternáveis (com e sem altitude), dois mapas base (ruas e relevo) e uma camada opcional de relevo sombreado do PE3D, consulta por clique (classe do ponto nas duas versões), filtro por classe, controle de opacidade, legenda, desempenho do modelo, tabela de percentuais por classe, gráfico SHAP e uma metodologia resumida.
+O produto final é um **WebGIS estático** (MapLibre GL JS), publicado no GitHub Pages ([clar1x.github.io/suscetirmr/mapa](https://clar1x.github.io/suscetirmr/mapa/)). O visitante escolhe o algoritmo (regressão logística, Random Forest ou XGBoost) e liga ou desliga a altitude e a geologia, o que dá 12 combinações, carregadas uma de cada vez. O WebGIS tem ainda dois mapas base (ruas e relevo), uma camada opcional de relevo sombreado do PE3D, a camada de contexto dos setores de risco de Jaboatão (SGB), consulta por clique (classe do ponto na combinação escolhida e setor de risco, quando houver), filtro por classe, controle de opacidade, legenda, desempenho do modelo no teste e na validação externa, tabela de percentuais por classe, gráfico SHAP da combinação e uma metodologia resumida.
 
 # Implementação do código
 
-Todo o código está no GitHub, com README que descreve o objetivo, a estrutura, a instalação (`uv sync`), a execução e a reprodução. O pipeline completo exige os registros restritos; quem não o tem consegue regenerar os fatores e o índice de suscetibilidade a partir do MDT público e dos modelos publicados.
+Todo o código está no GitHub, com README que descreve o objetivo, a estrutura, a instalação (`uv sync`), a execução e a reprodução. O pipeline completo exige os registros restritos; quem não o tem consegue regenerar os fatores e os mapas a partir dos dados públicos e dos modelos publicados.
 
 | Etapa | Script |
 |---|---|
 | Mosaico do MDT | `scripts/mosaico_mdt.sh` |
 | Amostragem | `src/amostragem.py` |
-| Fatores condicionantes | `src/derivar_fatores.py` |
-| Base de modelagem e EDA | `src/montar_base.py`, `src/eda_base.py` |
-| Treino e avaliação | `src/treinar.py` |
-| SHAP | `src/shap_analise.py` |
-| Mapas e WebGIS | `src/mapa_suscetibilidade.py`, `src/exportar_webgis.py` |
-| Relevo sombreado do WebGIS | `src/exportar_relevo.py` |
-| EDA e curva ROC | `src/eda_figuras.py`, `src/curva_roc.py`
+| Fatores de terreno | `src/derivar_fatores.py` |
+| Fatores geológicos | `src/derivar_fatores_geologia.py` |
+| Base de modelagem | `src/montar_base.py`, `src/montar_base_geologia.py` |
+| Análise exploratória | `src/eda_base.py`, `src/eda_figuras.py` |
+| Ablação dos fatores geológicos | `src/ablacao_geologia.py` |
+| Treino e avaliação | `src/treinar_comparacao.py` |
+| Setores de risco de Jaboatão | `src/setores_risco.py` |
+| Mapas das combinações | `src/mapear_comparacao.py` |
+| Validação externa | `src/validar_comparacao.py` |
+| SHAP | `src/shap_comparacao.py` |
+| WebGIS e relevo sombreado | `src/exportar_webgis.py`, `src/exportar_relevo.py` |
+| Tabelas do relatório | `src/tabelas_relatorio.py` |
 
 # Limitações e trabalhos futuros
 
-- **Fatores.** Os modelos usam apenas fatores derivados do MDT. Geologia e uso e cobertura da terra não foram incorporados por não estarem em escala compatível com a do MDT; a importância da altitude pode refletir, em parte, essa ausência. A incorporação dessas camadas em escala adequada é o principal trabalho futuro.
-- **Registros e ausências.** Os registros se concentram onde há ocupação e atendimento a ocorrências. As ausências são presumidas (sorteadas em locais sem registro) e podem incluir deslizamentos não registrados, o que adiciona ruído aos rótulos. Áreas sem registros, como a zona rural, não foram validadas, e o índice ali reflete apenas o terreno.
+- **Fatores.** Os modelos usam fatores derivados do MDT e a geologia do SGB em escala 1:100.000, com incerteza de posição dos contatos de dezenas de metros (cerca de 1 ponto em 6 fica a menos de 50 m de um contato). Uso e cobertura da terra, vegetação e chuva não foram incorporados, e eles condicionam a estabilidade e o gatilho dos deslizamentos. A altitude e a geologia podem refletir, em parte, a ocupação e a densidade de registros (só 3% das presenças ficam em granitoides), e não apenas a geotecnia.
+- **Registros e ausências.** Os registros se concentram onde há ocupação e atendimento a ocorrências. As ausências são presumidas (sorteadas em locais sem registro) e podem incluir deslizamentos não registrados, o que adiciona ruído aos rótulos. Áreas sem registros, como a zona rural, não foram validadas, e o índice ali reflete apenas o terreno e a geologia.
 - **Heterogeneidade e posição.** Os registros vêm de períodos e levantamentos distintos e têm incerteza de posição; a janela de 45 m atenua esse efeito, mas não o elimina, e suaviza feições locais como cortes e taludes.
 - **Escala e idade do terreno.** O MDT de 1 m foi reamostrado para 5 m e os fatores foram extraídos em janela de 45 m. O PE3D é de 2014 a 2016, e mudanças posteriores no terreno não estão representadas.
-- **Avaliação.** O teste usa um único conjunto de 725 pontos, sem intervalos de confiança, e diferenças de 0,01 a 0,02 no AUC não são interpretáveis. A janela de extração e a comparação com e sem altitude foram decididas olhando também o teste. O SHAP foi calculado em todos os pontos (treino e teste). Não houve validação externa, por exemplo usando um evento de 2022 como teste temporal.
+- **Avaliação.** O teste usa um único conjunto de 725 pontos (cerca de 28 blocos), sem intervalos de confiança, e foi usado nas 16 combinações; diferenças de 0,01 a 0,02 no AUC não são interpretáveis. A janela de extração e a comparação com e sem altitude foram decididas olhando também o teste, e a inclusão da geologia foi decidida só no treino. O SHAP foi calculado em todos os pontos (treino e teste). A validação externa cobre apenas Jaboatão (setores de risco do SGB) e não é totalmente independente do inventário; não houve validação temporal, por exemplo usando um evento de 2022 como teste.
+- **Algoritmos.** Foram comparados quatro algoritmos; KNN, SVM e *gradient boosting* do curso não foram avaliados. A regressão logística testou apenas a regularização L2. A árvore de decisão não foi mapeada, porque os quintis do seu índice não formam classes equilibradas.
 - **Índice.** A saída não é uma probabilidade calibrada, e as classes são quintis, ou seja, posições relativas. O limiar do relevo plano foi definido a partir das presenças.
-- **Fatores estáticos.** Não há chuva, cobertura vegetal nem uso do solo, que condicionam o gatilho e a estabilidade das encostas.
 - **Produto.** O WebGIS exibe uma camada raster a 20 m, sem consulta por pixel nem download dos valores.
 - **Cobertura.** O mapa cobre apenas Recife e Jaboatão dos Guararapes; os demais municípios da RMR não foram modelados por falta de registros disponíveis. A expansão depende da disponibilidade desses registros e de uma nova validação, porque os fatores e a distribuição das ocorrências podem diferir entre municípios.
-- **Perspectivas.** Expansão para os demais municípios da RMR, avaliação da transferência de modelos entre municípios e validação com setores de risco oficiais.
+- **Perspectivas.** Expansão para os demais municípios da RMR, avaliação da transferência de modelos entre municípios, validação com setores de risco de outros municípios e validação temporal, intervalos de confiança por *bootstrap*, uso e cobertura da terra e chuva como fatores e comparação com outros algoritmos, como SVM e redes neurais.
 
 # Referências
 
+- Dias, G. P.; Elldorf, B.; Santos, N. T. S. (2019). Setorização de áreas de alto e muito alto risco a movimentos de massa, enchentes e inundações: Jaboatão dos Guararapes, Pernambuco. Recife: CPRM.
 - Pfaltzgraff, P. A. dos S. (2007). *Mapa de suscetibilidade a deslizamentos na região metropolitana do Recife*. Tese (Doutorado em Geociências), Universidade Federal de Pernambuco, Recife.
+- Pfaltzgraff, P. A. dos S.; Torres, F. S. de M. (org.) (2020). *Geodiversidade da região metropolitana de Recife, escala 1:100.000*. Recife: CPRM (Serviço Geológico do Brasil).
 - Torres, F. S. de M.; Pfaltzgraff, P. A. dos S. (2024). Construção de mapas de suscetibilidade a deslizamentos com uso de dados de acesso livre: Região Metropolitana do Recife (PE). *Geotecnia*, 160, 25-36. doi:10.14195/2184-8394_160_2
 - Reichenbach, P. et al. (2018). A review of statistically-based landslide susceptibility models. *Earth-Science Reviews*, 180, 60-91. doi:10.1016/j.earscirev.2018.03.001
 - Merghadi, A. et al. (2020). Machine learning methods for landslide susceptibility studies: a comparative overview of algorithm performance. *Earth-Science Reviews*, 207, 103225. doi:10.1016/j.earscirev.2020.103225

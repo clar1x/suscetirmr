@@ -1,132 +1,596 @@
 {
-  "completo": {
-    "titulo": "Modelo completo (com altitude)",
-    "imagem": "camadas/completo.png",
-    "coordenadas": [
-      [
-        -35.12600720938579,
-        -7.915158422157267
-      ],
-      [
-        -34.84243248456808,
-        -7.915158422157267
-      ],
-      [
-        -34.84243248456808,
-        -8.251273369857357
-      ],
-      [
-        -35.12600720938579,
-        -8.251273369857357
-      ]
-    ],
-    "auc_teste": 0.867,
-    "shap": "camadas/shap_completo.png",
-    "limiar_plano": 1.5,
-    "pct_area_plana": 26.9,
-    "pct_presencas_planas": 5.0,
-    "distribuicao": [
-      {
-        "classe": "Muito baixa",
-        "area": 14.6,
-        "presencas_teste": 0.0,
-        "presencas_todas": 0.2
-      },
-      {
-        "classe": "Baixa",
-        "area": 14.6,
-        "presencas_teste": 0.7,
-        "presencas_todas": 3.8
-      },
-      {
-        "classe": "Média",
-        "area": 14.6,
-        "presencas_teste": 15.0,
-        "presencas_todas": 14.4
-      },
-      {
-        "classe": "Alta",
-        "area": 14.6,
-        "presencas_teste": 33.1,
-        "presencas_todas": 28.9
-      },
-      {
-        "classe": "Muito alta",
-        "area": 14.6,
-        "presencas_teste": 47.1,
-        "presencas_todas": 47.5
-      },
-      {
-        "classe": "Relevo plano (cinza)",
-        "area": 26.9,
-        "presencas_teste": 4.2,
-        "presencas_todas": 5.2
-      }
-    ]
+ "algoritmos": {
+  "logistica": "Regressão logística",
+  "rf": "Random Forest",
+  "xgboost": "XGBoost"
+ },
+ "camadas": {
+  "terreno-logistica": {
+   "imagem": "camadas/terreno-logistica.png",
+   "auc_teste": 0.613,
+   "auc_jaboatao": 0.562,
+   "auc_recife": 0.799,
+   "razao_setores": 0.49,
+   "pct_setores_altas": 24.3,
+   "pct_jaboatao_altas": 49.2,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 7.6,
+     "presencas_todas": 7.6
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 18.9,
+     "presencas_todas": 17.3
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 23.5,
+     "presencas_todas": 23.7
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 25.2,
+     "presencas_todas": 24.8
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 20.6,
+     "presencas_todas": 21.3
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
   },
-  "terreno": {
-    "titulo": "Somente fatores de terreno (sem altitude)",
-    "imagem": "camadas/terreno.png",
-    "coordenadas": [
-      [
-        -35.12600720938579,
-        -7.915158422157267
-      ],
-      [
-        -34.84243248456808,
-        -7.915158422157267
-      ],
-      [
-        -34.84243248456808,
-        -8.251273369857357
-      ],
-      [
-        -35.12600720938579,
-        -8.251273369857357
-      ]
-    ],
-    "auc_teste": 0.679,
-    "shap": "camadas/shap_terreno.png",
-    "limiar_plano": 1.5,
-    "pct_area_plana": 26.9,
-    "pct_presencas_planas": 5.0,
-    "distribuicao": [
-      {
-        "classe": "Muito baixa",
-        "area": 14.6,
-        "presencas_teste": 10.5,
-        "presencas_todas": 7.6
-      },
-      {
-        "classe": "Baixa",
-        "area": 14.6,
-        "presencas_teste": 13.5,
-        "presencas_todas": 12.2
-      },
-      {
-        "classe": "Média",
-        "area": 14.6,
-        "presencas_teste": 21.6,
-        "presencas_todas": 18.9
-      },
-      {
-        "classe": "Alta",
-        "area": 14.6,
-        "presencas_teste": 23.3,
-        "presencas_todas": 23.0
-      },
-      {
-        "classe": "Muito alta",
-        "area": 14.6,
-        "presencas_teste": 27.0,
-        "presencas_todas": 33.1
-      },
-      {
-        "classe": "Relevo plano (cinza)",
-        "area": 26.9,
-        "presencas_teste": 4.2,
-        "presencas_todas": 5.2
-      }
-    ]
+  "terreno-rf": {
+   "imagem": "camadas/terreno-rf.png",
+   "auc_teste": 0.682,
+   "auc_jaboatao": 0.662,
+   "auc_recife": 0.754,
+   "razao_setores": 1.09,
+   "pct_setores_altas": 46.9,
+   "pct_jaboatao_altas": 43.1,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 8.3,
+     "presencas_todas": 6.1
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 17.2,
+     "presencas_todas": 12.5
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 18.1,
+     "presencas_todas": 18.6
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 27.7,
+     "presencas_todas": 25.4
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 24.5,
+     "presencas_todas": 32.2
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "terreno-xgboost": {
+   "imagem": "camadas/terreno-xgboost.png",
+   "auc_teste": 0.679,
+   "auc_jaboatao": 0.656,
+   "auc_recife": 0.761,
+   "razao_setores": 1.13,
+   "pct_setores_altas": 48.9,
+   "pct_jaboatao_altas": 43.3,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 10.5,
+     "presencas_todas": 7.6
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 13.5,
+     "presencas_todas": 12.2
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 21.6,
+     "presencas_todas": 18.9
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 23.3,
+     "presencas_todas": 23.0
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 27.0,
+     "presencas_todas": 33.1
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "terreno_geo-logistica": {
+   "imagem": "camadas/terreno_geo-logistica.png",
+   "auc_teste": 0.811,
+   "auc_jaboatao": 0.819,
+   "auc_recife": 0.847,
+   "razao_setores": 0.82,
+   "pct_setores_altas": 29.1,
+   "pct_jaboatao_altas": 35.3,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.7,
+     "presencas_todas": 3.0
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 5.1,
+     "presencas_todas": 6.3
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 19.6,
+     "presencas_todas": 19.6
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 30.9,
+     "presencas_todas": 31.8
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 39.5,
+     "presencas_todas": 34.1
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "terreno_geo-rf": {
+   "imagem": "camadas/terreno_geo-rf.png",
+   "auc_teste": 0.817,
+   "auc_jaboatao": 0.827,
+   "auc_recife": 0.828,
+   "razao_setores": 1.37,
+   "pct_setores_altas": 44.7,
+   "pct_jaboatao_altas": 32.7,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.5,
+     "presencas_todas": 1.7
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 5.9,
+     "presencas_todas": 6.1
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 17.2,
+     "presencas_todas": 15.2
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 30.6,
+     "presencas_todas": 28.2
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 41.7,
+     "presencas_todas": 43.6
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "terreno_geo-xgboost": {
+   "imagem": "camadas/terreno_geo-xgboost.png",
+   "auc_teste": 0.819,
+   "auc_jaboatao": 0.825,
+   "auc_recife": 0.845,
+   "razao_setores": 1.38,
+   "pct_setores_altas": 49.2,
+   "pct_jaboatao_altas": 35.6,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.7,
+     "presencas_todas": 3.1
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 5.4,
+     "presencas_todas": 5.5
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 19.6,
+     "presencas_todas": 16.3
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 30.9,
+     "presencas_todas": 31.5
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 39.2,
+     "presencas_todas": 38.3
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude-logistica": {
+   "imagem": "camadas/altitude-logistica.png",
+   "auc_teste": 0.752,
+   "auc_jaboatao": 0.746,
+   "auc_recife": 0.786,
+   "razao_setores": 1.43,
+   "pct_setores_altas": 50.2,
+   "pct_jaboatao_altas": 35.0,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 5.6,
+     "presencas_todas": 5.8
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 8.6,
+     "presencas_todas": 11.1
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 16.9,
+     "presencas_todas": 16.4
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 26.5,
+     "presencas_todas": 28.2
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 38.2,
+     "presencas_todas": 33.3
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude-rf": {
+   "imagem": "camadas/altitude-rf.png",
+   "auc_teste": 0.863,
+   "auc_jaboatao": 0.875,
+   "auc_recife": 0.831,
+   "razao_setores": 2.04,
+   "pct_setores_altas": 69.5,
+   "pct_jaboatao_altas": 34.1,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.2,
+     "presencas_todas": 0.6
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 0.2,
+     "presencas_todas": 3.0
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 14.7,
+     "presencas_todas": 14.5
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 37.5,
+     "presencas_todas": 30.5
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 43.1,
+     "presencas_todas": 46.1
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude-xgboost": {
+   "imagem": "camadas/altitude-xgboost.png",
+   "auc_teste": 0.867,
+   "auc_jaboatao": 0.881,
+   "auc_recife": 0.824,
+   "razao_setores": 1.98,
+   "pct_setores_altas": 67.3,
+   "pct_jaboatao_altas": 34.0,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.0,
+     "presencas_todas": 0.2
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 0.7,
+     "presencas_todas": 3.8
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 15.0,
+     "presencas_todas": 14.4
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 33.1,
+     "presencas_todas": 28.9
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 47.1,
+     "presencas_todas": 47.5
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude_geo-logistica": {
+   "imagem": "camadas/altitude_geo-logistica.png",
+   "auc_teste": 0.865,
+   "auc_jaboatao": 0.877,
+   "auc_recife": 0.866,
+   "razao_setores": 1.98,
+   "pct_setores_altas": 68.0,
+   "pct_jaboatao_altas": 34.3,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 1.0,
+     "presencas_todas": 4.3
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 4.9,
+     "presencas_todas": 4.7
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 5.9,
+     "presencas_todas": 7.1
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 28.4,
+     "presencas_todas": 31.9
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 55.6,
+     "presencas_todas": 46.8
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude_geo-rf": {
+   "imagem": "camadas/altitude_geo-rf.png",
+   "auc_teste": 0.89,
+   "auc_jaboatao": 0.909,
+   "auc_recife": 0.851,
+   "razao_setores": 2.45,
+   "pct_setores_altas": 75.1,
+   "pct_jaboatao_altas": 30.6,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.2,
+     "presencas_todas": 0.5
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 0.2,
+     "presencas_todas": 2.1
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 9.8,
+     "presencas_todas": 12.0
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 35.5,
+     "presencas_todas": 30.9
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 50.0,
+     "presencas_todas": 49.2
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
+  },
+  "altitude_geo-xgboost": {
+   "imagem": "camadas/altitude_geo-xgboost.png",
+   "auc_teste": 0.889,
+   "auc_jaboatao": 0.909,
+   "auc_recife": 0.846,
+   "razao_setores": 2.32,
+   "pct_setores_altas": 71.2,
+   "pct_jaboatao_altas": 30.7,
+   "distribuicao": [
+    {
+     "classe": "Muito baixa",
+     "area": 14.6,
+     "presencas_teste": 0.0,
+     "presencas_todas": 0.5
+    },
+    {
+     "classe": "Baixa",
+     "area": 14.6,
+     "presencas_teste": 0.5,
+     "presencas_todas": 3.2
+    },
+    {
+     "classe": "Média",
+     "area": 14.6,
+     "presencas_teste": 9.8,
+     "presencas_todas": 10.5
+    },
+    {
+     "classe": "Alta",
+     "area": 14.6,
+     "presencas_teste": 35.5,
+     "presencas_todas": 31.2
+    },
+    {
+     "classe": "Muito alta",
+     "area": 14.6,
+     "presencas_teste": 50.0,
+     "presencas_todas": 49.5
+    },
+    {
+     "classe": "Relevo plano (cinza)",
+     "area": 26.9,
+     "presencas_teste": 4.2,
+     "presencas_todas": 5.2
+    }
+   ]
   }
+ },
+ "comum": {
+  "coordenadas": [
+   [
+    -35.12600720938579,
+    -7.915158422157267
+   ],
+   [
+    -34.84243248456808,
+    -7.915158422157267
+   ],
+   [
+    -34.84243248456808,
+    -8.251273369857357
+   ],
+   [
+    -35.12600720938579,
+    -8.251273369857357
+   ]
+  ],
+  "limiar_plano": 1.5,
+  "pct_area_plana": 26.9,
+  "pct_presencas_planas": 5.0
+ }
 }

@@ -20,6 +20,7 @@
   .classe i { width: 18px; height: 14px; border: 1px solid #999; flex: none; }
   .botoes { display: flex; gap: 6px; margin: 8px 0; }
   button { font: inherit; font-size: .8rem; padding: 3px 8px; border: 1px solid #bbb; border-radius: 4px; background: #f6f6f6; cursor: pointer; }
+  select { font: inherit; width: 100%; padding: 4px; margin: 4px 0 8px; }
   label { display: block; }
   img { max-width: 100%; border: 1px solid #d9d9d9; }
   table { width: 100%; border-collapse: collapse; font-size: .8rem; }
@@ -39,16 +40,20 @@
 <body>
 <aside>
   <h1>SuscetiRMR</h1>
-  <p>Suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes (PE), modelada com XGBoost a partir de fatores derivados do MDT PE3D.</p>
-  <div class="aviso">Índice relativo em cinco classes (quintis calculados na área de relevo não plano). Não é probabilidade de ocorrência nem mapa de risco: não considera exposição nem vulnerabilidade. Em áreas com poucos registros históricos, como a zona rural, o índice reflete apenas o terreno e não foi validado.</div>
+  <p>Suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes (PE): três algoritmos de aprendizado de máquina comparados, com fatores derivados do MDT PE3D e da geologia do SGB.</p>
+  <div class="aviso">Índice relativo em cinco classes (quintis calculados na área de relevo não plano). Não é probabilidade de ocorrência nem mapa de risco: não considera exposição nem vulnerabilidade. Em áreas com poucos registros históricos, como a zona rural, o índice reflete apenas o terreno e a geologia e não foi validado.</div>
   <p><b>Cobertura atual:</b> Recife e Jaboatão dos Guararapes. A expansão para os demais municípios da RMR depende de novos registros históricos.</p>
-  <p><b>Como usar:</b> clique no mapa para ver a classe do ponto nas duas versões e use as caixas da legenda para filtrar as classes.</p>
+  <p><b>Como usar:</b> escolha o algoritmo e os fatores do modelo, clique no mapa para ver a classe do ponto e use as caixas da legenda para filtrar as classes.</p>
   <h2>Mapa base</h2>
   <label><input type="radio" name="base" value="osm" checked> Ruas (OpenStreetMap)</label>
   <label><input type="radio" name="base" value="topo"> Relevo (OpenTopoMap)</label>
   <label id="linha-relevo"><input type="checkbox" id="relevo"> Relevo sombreado do PE3D (10 m)</label>
-  <h2>Camada</h2>
-  <div id="opcoes"></div>
+  <label id="linha-setores"><input type="checkbox" id="setores"> Setores de risco de Jaboatão (SGB, 2019)</label>
+  <h2>Modelo</h2>
+  <label for="algoritmo">Algoritmo</label>
+  <select id="algoritmo"></select>
+  <label><input type="checkbox" id="altitude"> Incluir altitude</label>
+  <label><input type="checkbox" id="geologia" checked> Incluir geologia (SGB, 1:100.000)</label>
   <p id="descricao"></p>
   <h2>Opacidade</h2>
   <input id="opacidade" type="range" min="0" max="1" step="0.05" value="0.75" style="width:100%">
@@ -59,30 +64,39 @@
     <button id="altas" type="button">Alta e muito alta</button>
   </div>
   <p id="nota-plano"></p>
+  <div id="legenda-setores" style="display:none">
+    <p><b>Setores de risco (SGB, 2019)</b></p>
+    <div class="classe"><i style="background:#fff;border:2px solid #6a3d9a"></i>Risco alto</div>
+    <div class="classe"><i style="background:#fff;border:2px solid #111"></i>Risco muito alto</div>
+    <p class="nota">Setorização do Serviço Geológico do Brasil, com a Defesa Civil, de áreas habitadas de risco alto e muito alto a deslizamentos. Camada de contexto: não entra no modelo.</p>
+  </div>
   <h2>Desempenho</h2>
   <p id="desempenho"></p>
+  <p id="validacao"></p>
   <h2>Onde caem os registros de deslizamento</h2>
   <p>Percentual dos registros históricos em cada classe, comparado ao percentual da área. Os registros de teste não foram usados no treino do modelo.</p>
   <table id="tabela-classes"></table>
   <h2>O que pesa no modelo (SHAP)</h2>
-  <img id="shap" alt="Gráfico SHAP do modelo selecionado">
+  <p>Contribuição de cada fator para o índice previsto em cada ponto. Cada ponto do gráfico é um registro: valores à direita aumentam o índice e à esquerda o reduzem, e a cor indica se o valor do fator é alto ou baixo.</p>
+  <img id="shap" alt="Gráfico SHAP da combinação selecionada">
   <details>
     <summary>Metodologia resumida</summary>
-    <p><b>Dados.</b> Pontos históricos de deslizamentos (presenças) e pontos de não ocorrência sorteados na mesma quantidade por município, a pelo menos 100 m das presenças. Fatores derivados do MDT PE3D (1 m, reamostrado para 5 m): altitude, declividade, orientação (norte e leste), curvatura, TWI e fluxo acumulado, calculados como média numa janela de 45 m.</p>
-    <p><b>Random Forest.</b> Conjunto de árvores de decisão treinadas em amostras diferentes dos dados; a previsão é a média das árvores, o que reduz o sobreajuste.</p>
-    <p><b>XGBoost.</b> Também usa árvores, mas construídas em sequência: cada nova árvore corrige os erros das anteriores (gradient boosting). É o modelo exibido no mapa.</p>
+    <p><b>Dados.</b> Registros históricos de deslizamentos (presenças) e pontos de não ocorrência sorteados na mesma quantidade por município, a pelo menos 100 m das presenças. Fatores derivados do MDT PE3D (1 m, reamostrado para 5 m): altitude, declividade, orientação (norte e leste), curvatura, TWI e fluxo acumulado, calculados como média numa janela de 45 m.</p>
+    <p><b>Geologia.</b> Mapa Geodiversidade da Região Metropolitana do Recife (SGB, 2020, escala 1:100.000). Os fatores são as frações de Formação Barreiras, gnaisses e granitoides na janela de 45 m. Relevo e colúvio foram testados e não acrescentaram informação além da geologia.</p>
+    <p><b>Algoritmos.</b> Regressão logística: fronteira linear que dá uma probabilidade. Random Forest: média de muitas árvores treinadas em amostras diferentes. XGBoost: árvores em sequência, cada uma corrigindo os erros das anteriores.</p>
     <p><b>Validação.</b> Os dados foram separados em blocos espaciais de 2 km. Vinte por cento dos blocos ficaram reservados para o teste, e o ajuste de hiperparâmetros usou validação cruzada em blocos, para que pontos vizinhos não apareçam ao mesmo tempo no treino e na validação.</p>
-    <p><b>SHAP.</b> Atribui a cada fator a sua contribuição para o índice previsto em cada ponto: valores positivos aumentam o índice e negativos o reduzem.</p>
+    <p><b>Validação externa.</b> Compara a área dos setores de risco do SGB em Jaboatão nas classes alta e muito alta com a área não plana do município (razão de concentração). Os setores cobrem áreas habitadas, e a medida não é totalmente independente do inventário.</p>
+    <p><b>SHAP.</b> Atribui a cada fator a sua contribuição para o índice previsto em cada ponto: valores positivos aumentam o índice e negativos o reduzem. Random Forest e XGBoost usam o TreeExplainer e a regressão logística, o LinearExplainer.</p>
     <p><b>Mapa.</b> O índice é a saída do modelo (0 a 1) e as classes são quintis dessa saída na área de relevo não plano. É um índice relativo, não uma probabilidade real.</p>
-    <p><b>Limitações.</b> Apenas fatores de terreno, sem geologia, cobertura vegetal nem pluviometria. Áreas sem registros históricos não foram validadas.</p>
+    <p><b>Limitações.</b> Sem cobertura vegetal nem pluviometria. A geologia está em escala 1:100.000, com incerteza de posição dos contatos de dezenas de metros. Áreas sem registros históricos não foram validadas.</p>
   </details>
   <h2>Dados e créditos</h2>
-  <p>MDT: PE3D/APAC. Limites municipais: IBGE. Mapas base: © OpenStreetMap contributors; © OpenTopoMap (CC-BY-SA).</p>
+  <p>MDT: PE3D/APAC. Limites municipais: IBGE. Geologia: Pfaltzgraff e Torres (org.), Geodiversidade da Região Metropolitana do Recife, SGB/CPRM, 2020. Setores de risco: Serviço Geológico do Brasil (Dias, Elldorf e Santos, 2019), com três setores do PMRR de Jaboatão (2006). Mapas base: © OpenStreetMap contributors; © OpenTopoMap (CC-BY-SA).</p>
   <p>Projeto Capstone, Future Tech Leaders Brasil 2026. Documentação completa no <a href="https://github.com/clar1x/suscetirmr">GitHub</a>. <a href="../">Relatório completo</a>.</p>
 </aside>
 <div id="mapa"></div>
 <script>
-const PADRAO = "terreno";
+const ALGORITMO_PADRAO = "xgboost";
 const CLASSES = [
   { id: 1, nome: "Muito baixa", rgb: [255, 255, 178] },
   { id: 2, nome: "Baixa", rgb: [254, 204, 92] },
@@ -92,10 +106,6 @@ const CLASSES = [
   { id: 6, nome: "Relevo plano", rgb: [190, 190, 190] }
 ];
 const POR_COR = new Map(CLASSES.map((c) => [(c.rgb[0] << 16) | (c.rgb[1] << 8) | c.rgb[2], c.id]));
-const DESCRICOES = {
-  completo: "Inclui a altitude, que domina o modelo e atua em parte como proxy do contexto geomorfológico (baixada contra morros).",
-  terreno: "Usa apenas declividade, curvatura, orientação, TWI e acumulação de fluxo."
-};
 const pt = (n) => String(n).replace(".", ",");
 const ativas = new Set(CLASSES.map((c) => c.id));
 
@@ -130,14 +140,18 @@ document.querySelectorAll("input[name=base]").forEach((r) =>
 
 mapa.on("load", async () => {
   const config = await (await fetch("camadas/config.json")).json();
-  const chaves = Object.keys(config);
+  const comum = config.comum;
   const opacidade = document.getElementById("opacidade");
-  const ref = config[PADRAO];
-  const limiar = pt(ref.limiar_plano);
+  const seletor = document.getElementById("algoritmo");
+  const caixaAltitude = document.getElementById("altitude");
+  const caixaGeologia = document.getElementById("geologia");
+  const limiar = pt(comum.limiar_plano);
   const nomeClasse = (id) =>
     id === 6 ? `Relevo plano (declividade média < ${limiar}°)` : CLASSES.find((c) => c.id === id).nome;
-  const versoes = {};
-  let prontas = false;
+  let atual = null;
+  let versao = null;
+  let preparando = null;
+  let tituloAtual = "";
   let relevo = null;
 
   try {
@@ -148,19 +162,21 @@ mapa.on("load", async () => {
   }
   if (!relevo) document.getElementById("linha-relevo").style.display = "none";
 
-  chaves.forEach((chave) => {
-    mapa.addSource(chave, { type: "image", url: config[chave].imagem, coordinates: config[chave].coordenadas });
-    mapa.addLayer({
-      id: chave, type: "raster", source: chave,
-      layout: { visibility: "none" },
-      paint: { "raster-opacity": Number(opacidade.value), "raster-fade-duration": 0 }
-    });
-  });
-
   mapa.addSource("limites", { type: "geojson", data: "camadas/limites.geojson" });
   mapa.addLayer({ id: "limites", type: "line", source: "limites", paint: { "line-color": "#333", "line-width": 1.5 } });
+  mapa.addSource("setores", { type: "geojson", data: "camadas/setores_risco_jaboatao.geojson" });
+  mapa.addLayer({ id: "setores-fill", type: "fill", source: "setores", layout: { visibility: "none" },
+                  paint: { "fill-color": "#6a3d9a", "fill-opacity": 0.08 } });
+  mapa.addLayer({ id: "setores-linha", type: "line", source: "setores", layout: { visibility: "none" },
+                  paint: { "line-width": 2,
+                           "line-color": ["match", ["get", "grau"], "Muito Alto", "#111111", "#6a3d9a"] } });
+  document.getElementById("setores").addEventListener("change", (e) => {
+    ["setores-fill", "setores-linha"].forEach((id) =>
+      mapa.setLayoutProperty(id, "visibility", e.target.checked ? "visible" : "none"));
+    document.getElementById("legenda-setores").style.display = e.target.checked ? "block" : "none";
+  });
 
-  // O relevo sombreado só é baixado quando a caixa é marcada e fica abaixo das camadas de suscetibilidade
+  // O relevo sombreado só é baixado quando a caixa é marcada
   document.getElementById("relevo").addEventListener("change", (e) => {
     if (e.target.checked && !mapa.getSource("relevo")) {
       mapa.addSource("relevo", { type: "image", url: relevo.imagem, coordinates: relevo.coordenadas });
@@ -170,7 +186,6 @@ mapa.on("load", async () => {
     if (mapa.getLayer("relevo")) mapa.setLayoutProperty("relevo", "visibility", e.target.checked ? "visible" : "none");
   });
 
-  // Lê a imagem de cada versão e guarda a classe de cada pixel (para a consulta e o filtro)
   function carregarImagem(url) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -180,28 +195,50 @@ mapa.on("load", async () => {
     });
   }
 
+  // Lê os pixels da combinação exibida e guarda só a classe de cada um (consulta e filtro)
   async function prepararVersao(chave) {
-    const cfg = config[chave];
-    const img = await carregarImagem(cfg.imagem);
+    const img = await carregarImagem(config.camadas[chave].imagem);
     const canvas = document.createElement("canvas");
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0);
-    const dados = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const classes = new Uint8Array(canvas.width * canvas.height);
-    const px = dados.data;
     for (let i = 0, j = 0; i < px.length; i += 4, j++) {
       if (px[i + 3] === 0) continue;
       classes[j] = POR_COR.get((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]) || 0;
     }
-    const [noroeste, nordeste, , sudoeste] = cfg.coordenadas;
-    versoes[chave] = {
-      canvas, ctx, dados, classes, largura: canvas.width, altura: canvas.height,
+    const [noroeste, nordeste, , sudoeste] = comum.coordenadas;
+    return {
+      chave, canvas, ctx, classes, largura: canvas.width, altura: canvas.height,
       noroeste: maplibregl.MercatorCoordinate.fromLngLat({ lng: noroeste[0], lat: noroeste[1] }),
       sudeste: maplibregl.MercatorCoordinate.fromLngLat({ lng: nordeste[0], lat: sudoeste[1] }),
       url: null
     };
+  }
+
+  // Libera a memória da combinação que saiu de cena
+  function liberar(v) {
+    if (!v) return;
+    if (v.url) URL.revokeObjectURL(v.url);
+    v.url = null;
+    v.canvas.width = 0;
+    v.canvas.height = 0;
+  }
+
+  // A leitura dos pixels só acontece quando é preciso (clique ou filtro), não a cada troca de combinação
+  async function garantirVersao() {
+    const chave = atual;
+    if (versao && versao.chave === chave) return versao;
+    if (!preparando || preparando.chave !== chave) preparando = { chave, promessa: prepararVersao(chave) };
+    const v = await preparando.promessa;
+    if (atual !== chave) {
+      liberar(v);
+      return null;
+    }
+    versao = v;
+    return v;
   }
 
   // A imagem está em Web Mercator, então a posição do pixel é proporcional às coordenadas Mercator
@@ -213,21 +250,34 @@ mapa.on("load", async () => {
     return v.classes[Math.floor(w * v.altura) * v.largura + Math.floor(u * v.largura)];
   }
 
-  async function aplicarFiltro(chave) {
-    const v = versoes[chave];
-    const copia = new Uint8ClampedArray(v.dados.data);
-    for (let j = 0, i = 3; j < v.classes.length; j++, i += 4) {
-      if (v.classes[j] && !ativas.has(v.classes[j])) copia[i] = 0;
+  async function aplicarFiltro(v) {
+    const chave = v.chave;
+    const saida = v.ctx.createImageData(v.largura, v.altura);
+    const px = saida.data;
+    for (let j = 0, i = 0; j < v.classes.length; j++, i += 4) {
+      const id = v.classes[j];
+      if (!id || !ativas.has(id)) continue;
+      const rgb = CLASSES[id - 1].rgb;
+      px[i] = rgb[0];
+      px[i + 1] = rgb[1];
+      px[i + 2] = rgb[2];
+      px[i + 3] = 255;
     }
-    v.ctx.putImageData(new ImageData(copia, v.largura, v.altura), 0, 0);
+    v.ctx.putImageData(saida, 0, 0);
     const blob = await new Promise((resolve) => v.canvas.toBlob(resolve));
+    if (atual !== chave || !blob) return;
     const url = URL.createObjectURL(blob);
-    mapa.getSource(chave).updateImage({ url, coordinates: config[chave].coordenadas });
+    mapa.getSource(chave).updateImage({ url, coordinates: comum.coordenadas });
     if (v.url) URL.revokeObjectURL(v.url);
     v.url = url;
   }
 
-  const atualizarFiltro = () => (prontas ? Promise.all(chaves.map(aplicarFiltro)) : null);
+  async function atualizarFiltro() {
+    if (!versao && ativas.size === CLASSES.length) return;
+    const v = await garantirVersao();
+    if (v) await aplicarFiltro(v);
+  }
+
   const sincronizarCaixas = () =>
     document.querySelectorAll("#legenda input").forEach((cx) => {
       cx.checked = ativas.has(Number(cx.dataset.classe));
@@ -255,37 +305,68 @@ mapa.on("load", async () => {
   });
 
   document.getElementById("nota-plano").textContent =
-    `Em cinza, o relevo plano (declividade média abaixo de ${limiar}° numa janela de 45 m; ${pt(ref.pct_area_plana)}% da área mapeada), fora do foco do modelo. Esse limiar deixa de fora ${pt(ref.pct_presencas_planas)}% dos pontos de deslizamento usados no treino.`;
+    `Em cinza, o relevo plano (declividade média abaixo de ${limiar}° numa janela de 45 m; ${pt(comum.pct_area_plana)}% da área mapeada), fora do foco do modelo. Esse limiar deixa de fora ${pt(comum.pct_presencas_planas)}% dos pontos de deslizamento usados no treino.`;
 
-  function selecionar(chave) {
-    chaves.forEach((c) => mapa.setLayoutProperty(c, "visibility", c === chave ? "visible" : "none"));
+  function descricao() {
+    const extras = [];
+    if (caixaAltitude.checked) extras.push("altitude (domina o modelo e atua em parte como proxy da ocupação dos morros)");
+    if (caixaGeologia.checked) extras.push("geologia do SGB em escala 1:100.000 (frações de Formação Barreiras, gnaisses e granitoides numa janela de 45 m)");
+    return "Fatores de terreno: declividade, curvatura, orientação, TWI e acumulação de fluxo" +
+      (extras.length ? ", mais " + extras.join(" e ") + "." : ".");
+  }
+
+  function atualizarPainel(chave) {
+    const cfg = config.camadas[chave];
+    tituloAtual = `${seletor.selectedOptions[0].text}, ${caixaAltitude.checked ? "com" : "sem"} altitude, ${caixaGeologia.checked ? "com" : "sem"} geologia`;
+    document.getElementById("descricao").textContent = descricao();
     document.getElementById("desempenho").textContent =
-      `AUC no teste, em blocos espaciais não vistos no treino: ${pt(config[chave].auc_teste)}`;
-    document.getElementById("descricao").textContent = DESCRICOES[chave];
-    document.getElementById("shap").src = config[chave].shap;
-    const linhas = config[chave].distribuicao.map((l) =>
+      `AUC no teste, em blocos espaciais não vistos no treino: ${pt(cfg.auc_teste)} (Jaboatão ${pt(cfg.auc_jaboatao)}; Recife ${pt(cfg.auc_recife)}).`;
+    document.getElementById("validacao").textContent =
+      `Validação externa nos setores de risco do SGB em Jaboatão: ${pt(cfg.pct_setores_altas)}% da área dos setores cai nas classes alta e muito alta, contra ${pt(cfg.pct_jaboatao_altas)}% da área não plana do município (razão ${pt(cfg.razao_setores)}).`;
+    document.getElementById("shap").src = `camadas/shap_${chave}.png`;
+    const linhas = cfg.distribuicao.map((l) =>
       `<tr><td>${l.classe}</td><td>${pt(l.area)}%</td><td>${pt(l.presencas_teste)}%</td><td>${pt(l.presencas_todas)}%</td></tr>`).join("");
     document.getElementById("tabela-classes").innerHTML =
       "<tr><th>Classe</th><th>Área</th><th>Registros (teste)</th><th>Registros (todos)</th></tr>" + linhas;
   }
 
-  document.getElementById("opcoes").innerHTML = chaves
-    .map((c) => `<label><input type="radio" name="camada" value="${c}" ${c === PADRAO ? "checked" : ""}> ${config[c].titulo}</label>`)
-    .join("");
-  document.querySelectorAll("input[name=camada]").forEach((r) =>
-    r.addEventListener("change", (e) => selecionar(e.target.value)));
-  opacidade.addEventListener("input", (e) =>
-    chaves.forEach((c) => mapa.setPaintProperty(c, "raster-opacity", Number(e.target.value))));
+  // Só a combinação exibida fica carregada: trocar de algoritmo ou de fatores substitui a imagem
+  async function mostrar() {
+    const chave = `${caixaAltitude.checked ? "altitude" : "terreno"}${caixaGeologia.checked ? "_geo" : ""}-${seletor.value}`;
+    if (chave === atual) return;
+    if (atual) {
+      mapa.removeLayer(atual);
+      mapa.removeSource(atual);
+    }
+    liberar(versao);
+    versao = null;
+    preparando = null;
+    atual = chave;
+    mapa.addSource(chave, { type: "image", url: config.camadas[chave].imagem, coordinates: comum.coordenadas });
+    mapa.addLayer({ id: chave, type: "raster", source: chave,
+                    paint: { "raster-opacity": Number(opacidade.value), "raster-fade-duration": 0 } },
+                  mapa.getLayer("relevo") ? "relevo" : "limites");
+    atualizarPainel(chave);
+    if (ativas.size !== CLASSES.length) await atualizarFiltro();
+  }
 
-  mapa.on("click", (e) => {
-    let corpo;
-    if (!prontas) {
-      corpo = "<div>As camadas ainda estão carregando; tente de novo em instantes.</div>";
-    } else {
-      corpo = chaves.map((c) => {
-        const id = classeEm(versoes[c], e.lngLat);
-        return `<div><b>${config[c].titulo}:</b> ${id ? nomeClasse(id) : "fora da área mapeada"}</div>`;
-      }).join("");
+  seletor.innerHTML = Object.entries(config.algoritmos)
+    .map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("");
+  seletor.value = ALGORITMO_PADRAO;
+  [seletor, caixaAltitude, caixaGeologia].forEach((el) => el.addEventListener("change", mostrar));
+  opacidade.addEventListener("input", (e) => {
+    if (atual) mapa.setPaintProperty(atual, "raster-opacity", Number(e.target.value));
+  });
+
+  mapa.on("click", async (e) => {
+    const v = await garantirVersao();
+    if (!v) return;
+    const id = classeEm(v, e.lngLat);
+    let corpo = `<div><b>${tituloAtual}:</b> ${id ? nomeClasse(id) : "fora da área mapeada"}</div>`;
+    const setores = mapa.queryRenderedFeatures(e.point, { layers: ["setores-fill"] });
+    if (setores.length) {
+      const s = setores[0].properties;
+      corpo += `<div><b>Setor de risco (SGB, ${s.ano}):</b> ${s.grau}, ${s.processo.toLowerCase()}, ${s.situacao.toLowerCase()}${s.local ? " — " + s.local : ""}</div>`;
     }
     new maplibregl.Popup({ maxWidth: "300px" })
       .setLngLat(e.lngLat)
@@ -293,11 +374,9 @@ mapa.on("load", async () => {
       .addTo(mapa);
   });
 
-  const [, nordeste, , sudoeste] = ref.coordenadas;
+  const [, nordeste, , sudoeste] = comum.coordenadas;
   mapa.fitBounds([[sudoeste[0], sudoeste[1]], [nordeste[0], nordeste[1]]], { padding: 20, animate: false });
-  selecionar(PADRAO);
-
-  Promise.all(chaves.map(prepararVersao)).then(() => { prontas = true; });
+  mostrar();
 });
 </script>
 </body>
