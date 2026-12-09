@@ -2,6 +2,7 @@
 
 Suscetibilidade a deslizamentos em Recife e Jaboatão dos Guararapes (PE): comparação de algoritmos de aprendizado de máquina (regressão logística, árvore de decisão, Random Forest e XGBoost), com fatores de terreno e geologia, interpretação por SHAP e um WebGIS em que o visitante escolhe o algoritmo e os fatores.
 
+Autora: Clara Cavalcante Silva de Oliveira, Geógrafa e Mestranda em Geotecnia, 2026.
 Projeto final (Capstone) do Future Tech Leaders Brasil, Space Tech Bootcamp 2026.
 
 **WebGIS:** [_Mapa_](https://clar1x.github.io/suscetirmr/mapa/) | **Relatório:** [_Página do projeto_](https://clar1x.github.io/suscetirmr/)
